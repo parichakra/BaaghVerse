@@ -1,0 +1,25 @@
+name: baag_chaal
+description: Traditional Nepali tiger and goat board game.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.4.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.0.0
+  nearby_connections: ^4.3.0
+  permission_handler: 12.0.1
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/app_icon.png
