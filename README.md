@@ -2,6 +2,12 @@
 
 The traditional Nepali tiger-and-goat strategy game for two players, built with Flutter. Play on one phone, or on two nearby Android phones without internet.
 
+## Download
+
+**[Download BAAG-CHAAL v0.1.0 for Android](release/baag-chaal-v0.1.0.apk?raw=true)**
+
+Open the downloaded file on your phone and allow installation from your browser or file manager when Android asks. All versions are in the [`release`](release/) folder.
+
 ## Features
 
 - Two-player game on a single phone
@@ -51,6 +57,13 @@ flutter build apk --release
 ```
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+
+## Publishing a new version
+
+1. Raise `version` in `pubspec.yaml`.
+2. Run `bash release.sh`.
+3. Update the download link and version number at the top of this file.
+4. Commit and push the APK and README.
 
 ## Project structure
 
