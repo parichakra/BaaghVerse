@@ -7,6 +7,9 @@ import 'package:permission_handler/permission_handler.dart';
 import '../features/game/engine/game_engine.dart';
 import '../features/game/providers/game_controller.dart';
 
+typedef ChatMessage = ({String sender, String text, DateTime time, bool mine});
+const maxChat = 200;
+
 const _service = 'com.example.baag_chaal';
 final linkProvider = ChangeNotifierProvider<Link>(Link.new);
 
@@ -20,6 +23,25 @@ class Link extends ChangeNotifier {
   String? _peer;
   final found = <String, String>{};
   ({String id, String name, String code})? pending;
+
+  String peerName = 'Opponent';
+  final chat = <ChatMessage>[];
+  int unread = 0;
+  bool chatOpen = false;
+
+  void sendChat(String input) {
+    final text = input.trim();
+    if (!connected || text.isEmpty || text.length > maxChat) return;
+    send({'type': 'CHAT_MESSAGE', 'content': text});
+    chat.add((sender: name, text: text, time: DateTime.now(), mine: true));
+    notifyListeners();
+  }
+
+  void openChat(bool open) {
+    chatOpen = open;
+    unread = 0;
+    notifyListeners();
+  }
 
   Piece get side => host == true ? Piece.tiger : Piece.goat;
 
@@ -83,6 +105,7 @@ class Link extends ChangeNotifier {
   }
 
   void _initiated(String id, ConnectionInfo info) {
+    peerName = info.endpointName;
     pending = (id: id, name: info.endpointName, code: info.authenticationToken);
     notifyListeners();
   }
@@ -136,7 +159,13 @@ class Link extends ChangeNotifier {
     try {
       final data = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
       final controller = ref.read(gameProvider.notifier);
-      if (host == false && data['type'] == 'GAME_STATE') {
+      if (data['type'] == 'CHAT_MESSAGE') {
+        final text = (data['content'] as String).trim();
+        if (text.isEmpty || text.length > maxChat) return;
+        chat.add((sender: peerName, text: text, time: DateTime.now(), mine: false));
+        if (!chatOpen) unread++;
+        notifyListeners();
+      } else if (host == false && data['type'] == 'GAME_STATE') {
         gameId = data['gameId'] as String;
         controller.load(GameState.fromJson(data['state']));
       } else if (host == true && data['type'] == 'MOVE_INTENT') {
@@ -160,6 +189,9 @@ class Link extends ChangeNotifier {
     _peer = null;
     pending = null;
     found.clear();
+    chat.clear();
+    unread = 0;
+    chatOpen = false;
     message = '';
     if (wasOnline) {
       await Nearby().stopAdvertising();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/link.dart';
+import '../../chat/chat_panel.dart';
 import '../engine/game_engine.dart';
 import '../providers/game_controller.dart';
 import '../widgets/game_board.dart';
@@ -28,7 +29,26 @@ class GameScreen extends ConsumerWidget {
         if (didPop) link.leave();
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('बाघ चाल')),
+        appBar: AppBar(title: const Text('बाघ चाल'), actions: [
+          if (link.host != null)
+            IconButton(
+              tooltip: 'Chat',
+              icon: Badge(
+                isLabelVisible: link.unread > 0,
+                label: Text('${link.unread}'),
+                child: const Icon(Icons.chat),
+              ),
+              onPressed: () {
+                link.openChat(true);
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  barrierColor: Colors.black26,
+                  builder: (_) => const ChatPanel(),
+                ).whenComplete(() => link.openChat(false));
+              },
+            ),
+        ]),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
